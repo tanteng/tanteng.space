@@ -21,7 +21,7 @@ jobs:
 
     env:
       # Secrets（GitHub repo → Settings → Secrets and variables → Actions）
-      TENCENTCLOUD_SECRET_ID: ${{ secrets.TENCENTCLOUD_SECRET_ID }}
+      TENCENTCLOUD_SECRET_ID: ${{ secrets.TENCENT_SECRET_ID }}
       TENCENTCLOUD_SECRET_KEY: ${{ secrets.TENCENTCLOUD_SECRET_KEY }}
       # 资源标识符（非 secret，硬编码）
       COS_BUCKET: www-1303209934
@@ -70,6 +70,23 @@ jobs:
             fi
           done <<< "$STATIC_FILES"
           [ "$missing" -eq 0 ] || (echo "FAIL: 源文件不全"; exit 1)
+
+      - name: 初始化 coscli 配置（非交互式）
+        run: |
+          set -euo pipefail
+          # coscli 首次运行会进入交互式向导；这里用 stdin 喂入参数，
+          # 避免把 STATIC_FILES 的文件名误当成 bucket 名（endpoint is missing）。
+          {
+            printf '\n'                                    # mode: 默认 SecretKey
+            printf '%s\n' "$TENCENTCLOUD_SECRET_ID"
+            printf '%s\n' "$TENCENTCLOUD_SECRET_KEY"
+            printf '\n\n\n\n\n'                            # token / 3 个开关 / service domain
+            printf '%s\n' "$COS_BUCKET"
+            printf 'cos.%s.myqcloud.com\n' "$COS_REGION"
+            printf 'www\n'                                 # bucket alias
+            printf '\n'                                    # customized endpoint: false
+          } | coscli config init
+          coscli config show
 
       - name: coscli 同步静态文件到 COS
         run: |
