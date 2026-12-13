@@ -22,25 +22,15 @@ jobs:
     env:
       # Secrets（GitHub repo → Settings → Secrets and variables → Actions）
       TENCENTCLOUD_SECRET_ID: ${{ secrets.TENCENT_SECRET_ID }}
-      TENCENTCLOUD_SECRET_KEY: ${{ secrets.TENCENTCLOUD_SECRET_KEY }}
+      TENCENTCLOUD_SECRET_KEY: ${{ secrets.TENCENT_SECRET_KEY }}
       # 资源标识符（非 secret，硬编码）
       COS_BUCKET: www-1303209934
       COS_REGION: ap-guangzhou
       EO_ZONE_ID: zone-3g912l176apo
       EO_TARGET_HOST: tanteng.space
-      # 待同步的静态文件清单（单一真相源：新增/删除文件只需改这里）
-      STATIC_FILES: |
-        index.html
-        avatar.jpeg
-        blog-cover.jpg
-        og-image.png
-        e.html
-        favicon.ico
-        favicon.png
-        robots.txt
-        sitemap.xml
-        whisper.html
-        redirects/tony-album.html
+      # 非站点文件忽略规则（标准正则，匹配 coscli 传入的完整本地路径）。
+      # 以后新增/删除站点文件无需改本文件：只有命中下面规则的才会被跳过。
+      COS_EXCLUDE: '(^|/)(\.git|\.github|\.idea|\.workbuddy|coscli_output)($|/)|(^|/)(\.gitignore|\.DS_Store)$'
 
     steps:
       - name: Checkout repository
@@ -56,27 +46,10 @@ jobs:
           chmod +x /usr/local/bin/coscli
           coscli --version
 
-      - name: 校验源文件齐全
-        run: |
-          missing=0
-          while IFS= read -r f; do
-            # 跳过空行与注释行
-            [ -z "$f" ] && continue
-            case "$f" in '#'*) continue ;; esac
-            if [ ! -f "$f" ]; then
-              echo "::error file=$f::源文件缺失"
-              missing=1
-            else
-              echo "✓ $f ($(wc -c < "$f") bytes)"
-            fi
-          done <<< "$STATIC_FILES"
-          [ "$missing" -eq 0 ] || (echo "FAIL: 源文件不全"; exit 1)
-
       - name: 初始化 coscli 配置（非交互式）
         run: |
           set -euo pipefail
-          # coscli 首次运行会进入交互式向导；这里用 stdin 喂入参数，
-          # 避免把 STATIC_FILES 的文件名误当成 bucket 名（endpoint is missing）。
+          # coscli 首次运行会进入交互式向导；这里用 stdin 喂入参数。
           {
             printf '\n'                                    # mode: 默认 SecretKey
             printf '%s\n' "$TENCENTCLOUD_SECRET_ID"
@@ -89,15 +62,15 @@ jobs:
           } | coscli config init
           coscli config show
 
-      - name: coscli 同步静态文件到 COS
+      - name: coscli 整目录同步到 COS（忽略非站点文件）
         run: |
           set -euo pipefail
-          while IFS= read -r f; do
-            [ -z "$f" ] && continue
-            case "$f" in '#'*) continue ;; esac
-            coscli cp "$f" "cos://${COS_BUCKET}/${f}"
-          done <<< "$STATIC_FILES"
-          echo "✅ 全部 $(echo "$STATIC_FILES" | grep -cvE '^\s*(#|$)') 个静态文件同步完毕"
+          # 基本校验：确认 checkout 的是站点根目录，避免误同步整个 runner 工作区
+          [ -f index.html ] || (echo "::error::index.html 缺失，请检查 checkout 目录"; exit 1)
+          # sync 会先比对 CRC64，未变化的文件跳过；不加 --delete，
+          # 以免误删桶里不归本仓库管理的对象。
+          coscli sync ./ "cos://${COS_BUCKET}/" -r --exclude "${COS_EXCLUDE}"
+          echo "✅ 工作区同步完成"
 
       - name: tccli 调 EdgeOne purge_host
         run: |
@@ -112,5 +85,9 @@ jobs:
           sleep 3
           status=$(curl -s -o /dev/null -w "%{http_code}" https://tanteng.space/)
           etag=$(curl -sI https://tanteng.space/ | grep -i '^etag:' | awk '{print $2}' | tr -d '\r')
-          echo "HTTP $status / ETag $etag"
-          [ "$status" = "200" ] || (echo "FAIL: HTTP $status"; exit 1)
+          echo "首页 HTTP $status / ETag $etag"
+          [ "$status" = "200" ] || (echo "FAIL: 首页 HTTP $status"; exit 1)
+          # 抽查子目录文件，确认 sync 的 key 映射正确
+          page=$(curl -s -o /dev/null -w "%{http_code}" https://tanteng.space/redirects/tony-album.html)
+          echo "redirects/tony-album.html HTTP $page"
+          [ "$page" = "200" ] || (echo "FAIL: 相册页 HTTP $page"; exit 1)
