@@ -62,15 +62,17 @@ jobs:
           } | coscli config init
           coscli config show
 
-      - name: coscli 整目录同步到 COS（忽略非站点文件）
+      - name: coscli 整目录上传到 COS（忽略非站点文件）
         run: |
           set -euo pipefail
-          # 基本校验：确认 checkout 的是站点根目录，避免误同步整个 runner 工作区
+          # 基本校验：确认 checkout 的是站点根目录，避免误上传整个 runner 工作区
           [ -f index.html ] || (echo "::error::index.html 缺失，请检查 checkout 目录"; exit 1)
-          # sync 会先比对 CRC64，未变化的文件跳过；不加 --delete，
-          # 以免误删桶里不归本仓库管理的对象。
-          coscli sync ./ "cos://${COS_BUCKET}/" -r --exclude "${COS_EXCLUDE}"
-          echo "✅ 工作区同步完成"
+          # 用 cp -r 整目录上传 + --exclude 忽略规则：新增站点文件无需改清单。
+          # 必须关闭 fail-output / process-log：coscli 默认把日志写到 ./coscli_output，
+          # 当源路径是 ./ 时 CheckPath 会判定日志目录在源目录内并直接报错退出。
+          coscli cp ./ "cos://${COS_BUCKET}/" -r --exclude "${COS_EXCLUDE}" \
+            --fail-output=false --process-log=false
+          echo "✅ 工作区上传完成"
 
       - name: tccli 调 EdgeOne purge_host
         run: |
