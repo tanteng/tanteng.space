@@ -40,6 +40,7 @@ jobs:
         robots.txt
         sitemap.xml
         whisper.html
+        redirects/tony-album.html
 
     steps:
       - name: Checkout repository
