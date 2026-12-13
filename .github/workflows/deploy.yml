@@ -22,7 +22,7 @@ jobs:
     env:
       # Secrets（GitHub repo → Settings → Secrets and variables → Actions）
       TENCENTCLOUD_SECRET_ID: ${{ secrets.TENCENT_SECRET_ID }}
-      TENCENTCLOUD_SECRET_KEY: ${{ secrets.TENCENT_SECRET_KEY }}
+      TENCENTCLOUD_SECRET_KEY: ${{ secrets.TENCENTCLOUD_SECRET_KEY }}
       # 资源标识符（非 secret，硬编码）
       COS_BUCKET: www-1303209934
       COS_REGION: ap-guangzhou
