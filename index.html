@@ -196,35 +196,6 @@
             color: #222;
         }
 
-        /* 信息网格 */
-        .info-grid {
-            display: grid;
-            grid-template-columns: 100px 1fr;
-            gap: 10px 16px;
-        }
-
-        .info-label {
-            font-weight: 600;
-            color: #888;
-            font-size: 14px;
-        }
-
-        .info-value {
-            font-size: 14px;
-            color: #333;
-        }
-
-        .info-value a {
-            color: #007bff;
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-
-        .info-value a:hover {
-            color: #0056b3;
-            text-decoration: underline;
-        }
-
         /* 链接列表 */
         .link-list {
             display: flex;
@@ -350,6 +321,82 @@
             display: block;
         }
 
+        /* 相册网格：尺寸与「最新照片」一致，固定 6 个 */
+        .album-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .album-item {
+            position: relative;
+            display: block;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            overflow: hidden;
+            text-decoration: none;
+            transition: transform 0.15s, box-shadow 0.2s;
+        }
+
+        .album-item:hover {
+            transform: scale(1.03);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .album-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .album-caption {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: block;
+            padding: 22px 10px 8px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0));
+            color: #fff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .album-name {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .album-meta {
+            display: block;
+            font-size: 12px;
+            opacity: 0.85;
+        }
+
+        /* 日期区间：仅在可悬停设备上 hover/focus 时浮出，不占版面 */
+        .album-sub {
+            display: block;
+            font-size: 12px;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.2s, opacity 0.2s;
+        }
+
+        .album-item:hover .album-sub,
+        .album-item:focus-visible .album-sub {
+            max-height: 20px;
+            opacity: 0.9;
+        }
+
+        @media (hover: none) {
+            .album-sub {
+                display: none;
+            }
+        }
+
         .view-all {
             display: inline-block;
             margin-top: 12px;
@@ -453,13 +500,9 @@
                 grid-template-columns: repeat(2, 1fr);
                 gap: 6px;
             }
-            .info-grid {
-                grid-template-columns: 80px 1fr;
-                gap: 8px 12px;
-            }
-            .info-label,
-            .info-value {
-                font-size: 13px;
+            .album-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 6px;
             }
             .top-nav { top: 14px; right: 14px; }
             .top-nav-list { gap: 14px; }
@@ -587,6 +630,61 @@
                 <a href="https://photos.tanteng.space" target="_blank" class="view-all">查看全部照片 →</a>
             </section>
 
+            <section class="card" id="albums">
+                <h2>最新相册</h2>
+                <div class="album-grid">
+                    <a href="https://photos.tanteng.space/album/%E9%A9%AC%E6%9D%A5%E8%A5%BF%E4%BA%9A%E4%B9%8B%E6%97%85" target="_blank" rel="noopener" class="album-item" title="马来西亚 槟城 · 兰卡威（2026.11.05 — 11.09，59 张）">
+                        <img src="https://assets.tanteng.space/photo-DeOWDyuzwbaGB0Ob.jpeg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/75/interlace/1" alt="马来西亚相册封面：槟城乔治市雨后挂着红灯笼的街道" loading="lazy" decoding="async">
+                        <span class="album-caption">
+                            <span class="album-sub">2026.11.05 — 11.09</span>
+                            <span class="album-name">马来西亚</span>
+                            <span class="album-meta">59 张</span>
+                        </span>
+                    </a>
+                    <a href="https://photos.tanteng.space/album/%E5%9F%83%E5%8F%8A%E4%B9%8B%E6%97%85" target="_blank" rel="noopener" class="album-item" title="埃及 开罗 · 亚历山大 · 卢克索 · 红海（2026.10.02 — 10.08，72 张）">
+                        <img src="https://assets.tanteng.space/photo-hPbGPoPFgpJ7PFGe.jpeg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/75/interlace/1" alt="埃及相册封面：金字塔旁的沙地、柏油路与远处的几座小金字塔" loading="lazy" decoding="async">
+                        <span class="album-caption">
+                            <span class="album-sub">2026.10.02 — 10.08</span>
+                            <span class="album-name">埃及</span>
+                            <span class="album-meta">72 张</span>
+                        </span>
+                    </a>
+                    <a href="https://photos.tanteng.space/album/%E9%9F%A9%E5%9B%BD%E4%B9%8B%E6%97%85" target="_blank" rel="noopener" class="album-item" title="韩国 济州岛（2026.05.04 — 05.08，24 张）">
+                        <img src="https://assets.tanteng.space/photo-PTXEY5CEr61wKlPm.jpeg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/75/interlace/1" alt="韩国相册封面：济州岛沿海的公路与海景" loading="lazy" decoding="async">
+                        <span class="album-caption">
+                            <span class="album-sub">2026.05.04 — 05.08</span>
+                            <span class="album-name">韩国</span>
+                            <span class="album-meta">24 张</span>
+                        </span>
+                    </a>
+                    <a href="https://photos.tanteng.space/album/%E9%98%BF%E8%81%94%E9%85%8B%E4%B9%8B%E6%97%85" target="_blank" rel="noopener" class="album-item" title="阿联酋 迪拜 · 沙迦 · 阿布扎比（2025.10.07 — 10.11，32 张）">
+                        <img src="https://assets.tanteng.space/photo-11KACtJ0t9ATOLgA.jpeg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/75/interlace/1" alt="阿联酋相册封面：迪拜日落时的城市天际线" loading="lazy" decoding="async">
+                        <span class="album-caption">
+                            <span class="album-sub">2025.10.07 — 10.11</span>
+                            <span class="album-name">阿联酋</span>
+                            <span class="album-meta">32 张</span>
+                        </span>
+                    </a>
+                    <a href="https://photos.tanteng.space/album/%E6%B3%B0%E5%9B%BD%E4%B9%8B%E8%A1%8C" target="_blank" rel="noopener" class="album-item" title="泰国 曼谷 · 芭提雅 · 沙美岛 · 清迈（2025.05.03 — 05.08，9 张）">
+                        <img src="https://assets.tanteng.space/photo-cEwLQ02SimKOlz3v.jpeg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/75/interlace/1" alt="泰国相册封面：沙美岛海滩" loading="lazy" decoding="async">
+                        <span class="album-caption">
+                            <span class="album-sub">2025.05.03 — 05.08</span>
+                            <span class="album-name">泰国</span>
+                            <span class="album-meta">9 张</span>
+                        </span>
+                    </a>
+                    <a href="https://photos.tanteng.space/album/%E4%BF%84%E7%BD%97%E6%96%AF" target="_blank" rel="noopener" class="album-item" title="俄罗斯 莫斯科 · 圣彼得堡（2024.10.04 — 10.10，50 张）">
+                        <img src="https://assets.tanteng.space/photo-CBHXpHVyX3Bt4aLL.jpg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/75/interlace/1" alt="俄罗斯相册封面：莫斯科阿尔巴特大街" loading="lazy" decoding="async">
+                        <span class="album-caption">
+                            <span class="album-sub">2024.10.04 — 10.10</span>
+                            <span class="album-name">俄罗斯</span>
+                            <span class="album-meta">50 张</span>
+                        </span>
+                    </a>
+                </div>
+                <a href="https://blog.tanteng.space/travel/" target="_blank" rel="noopener" class="view-all">查看全部相册 →</a>
+            </section>
+
             <section class="card" id="links">
                 <h2>传送门</h2>
                 <div class="link-list">
@@ -645,7 +743,7 @@
         </p>
     </footer>
 
-    <!-- JSON-LD 结构化数据（@graph：WebSite / Person / 频道导航 / 摄影图集 / 最新文章） -->
+    <!-- JSON-LD 结构化数据（@graph：WebSite / Person / 频道导航 / 摄影图集 / 最新文章 / 最新相册） -->
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -940,6 +1038,104 @@
                             "url": "https://blog.tanteng.space/posts/agent-design-patterns-book-intro/",
                             "datePublished": "2026-07-05",
                             "author": { "@id": "https://tanteng.space/#person" }
+                        }
+                    }
+                ]
+            },
+            {
+                "@type": "ItemList",
+                "@id": "https://tanteng.space/#albums",
+                "name": "最新相册",
+                "description": "按时间倒序排列的旅行相册：马来西亚、埃及、韩国、阿联酋、泰国、俄罗斯",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "item": {
+                            "@type": "ImageGallery",
+                            "name": "马来西亚 槟城 · 兰卡威",
+                            "url": "https://photos.tanteng.space/album/%E9%A9%AC%E6%9D%A5%E8%A5%BF%E4%BA%9A%E4%B9%8B%E6%97%85",
+                            "image": "https://assets.tanteng.space/photo-DeOWDyuzwbaGB0Ob.jpeg",
+                            "numberOfItems": 59,
+                            "dateCreated": "2026-11-05",
+                            "contentLocation": { "@type": "Place", "name": "马来西亚" },
+                            "creator": { "@id": "https://tanteng.space/#person" },
+                            "keywords": "马来西亚, 槟城, 兰卡威, 旅行, 摄影"
+                        }
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "item": {
+                            "@type": "ImageGallery",
+                            "name": "埃及 开罗 · 亚历山大 · 卢克索 · 红海",
+                            "url": "https://photos.tanteng.space/album/%E5%9F%83%E5%8F%8A%E4%B9%8B%E6%97%85",
+                            "image": "https://assets.tanteng.space/photo-hPbGPoPFgpJ7PFGe.jpeg",
+                            "numberOfItems": 72,
+                            "dateCreated": "2026-10-02",
+                            "contentLocation": { "@type": "Place", "name": "埃及" },
+                            "creator": { "@id": "https://tanteng.space/#person" },
+                            "keywords": "埃及, 开罗, 亚历山大, 卢克索, 红海, 金字塔, 旅行, 摄影"
+                        }
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 3,
+                        "item": {
+                            "@type": "ImageGallery",
+                            "name": "韩国 济州岛",
+                            "url": "https://photos.tanteng.space/album/%E9%9F%A9%E5%9B%BD%E4%B9%8B%E6%97%85",
+                            "image": "https://assets.tanteng.space/photo-PTXEY5CEr61wKlPm.jpeg",
+                            "numberOfItems": 24,
+                            "dateCreated": "2026-05-04",
+                            "contentLocation": { "@type": "Place", "name": "韩国" },
+                            "creator": { "@id": "https://tanteng.space/#person" },
+                            "keywords": "韩国, 济州岛, 海豚公路, 旅行, 摄影"
+                        }
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 4,
+                        "item": {
+                            "@type": "ImageGallery",
+                            "name": "阿联酋 迪拜 · 沙迦 · 阿布扎比",
+                            "url": "https://photos.tanteng.space/album/%E9%98%BF%E8%81%94%E9%85%8B%E4%B9%8B%E6%97%85",
+                            "image": "https://assets.tanteng.space/photo-11KACtJ0t9ATOLgA.jpeg",
+                            "numberOfItems": 32,
+                            "dateCreated": "2025-10-07",
+                            "contentLocation": { "@type": "Place", "name": "阿联酋" },
+                            "creator": { "@id": "https://tanteng.space/#person" },
+                            "keywords": "阿联酋, 迪拜, 沙迦, 阿布扎比, 哈利法塔, 旅行, 摄影"
+                        }
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 5,
+                        "item": {
+                            "@type": "ImageGallery",
+                            "name": "泰国 曼谷 · 芭提雅 · 沙美岛 · 清迈",
+                            "url": "https://photos.tanteng.space/album/%E6%B3%B0%E5%9B%BD%E4%B9%8B%E8%A1%8C",
+                            "image": "https://assets.tanteng.space/photo-cEwLQ02SimKOlz3v.jpeg",
+                            "numberOfItems": 9,
+                            "dateCreated": "2025-05-03",
+                            "contentLocation": { "@type": "Place", "name": "泰国" },
+                            "creator": { "@id": "https://tanteng.space/#person" },
+                            "keywords": "泰国, 曼谷, 芭提雅, 沙美岛, 清迈, 旅行, 摄影"
+                        }
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 6,
+                        "item": {
+                            "@type": "ImageGallery",
+                            "name": "俄罗斯 莫斯科 · 圣彼得堡",
+                            "url": "https://photos.tanteng.space/album/%E4%BF%84%E7%BD%97%E6%96%AF",
+                            "image": "https://assets.tanteng.space/photo-CBHXpHVyX3Bt4aLL.jpg",
+                            "numberOfItems": 50,
+                            "dateCreated": "2024-10-04",
+                            "contentLocation": { "@type": "Place", "name": "俄罗斯" },
+                            "creator": { "@id": "https://tanteng.space/#person" },
+                            "keywords": "俄罗斯, 莫斯科, 圣彼得堡, 阿尔巴特大街, 旅行, 摄影"
                         }
                     }
                 ]
