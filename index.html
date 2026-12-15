@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <!-- SEO Meta -->
     <title>Tony老师的个人空间 | 谈腾 | 深圳</title>
@@ -55,18 +55,37 @@
             box-sizing: border-box;
         }
 
+        :root {
+            --bg: #f5f5f5;
+            --card: #fff;
+            --text: #333;
+            --text-strong: #222;
+            --text-muted: #6b6b6b;   /* 5.3:1 on #fff，原 #999/#aaa 不达 AA */
+            --accent: #8a5a3c;       /* 取自照片的暖棕，替代 Bootstrap 默认蓝 */
+            --line: #ececec;
+        }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background-color: #f5f5f5;
-            color: #333;
+            background-color: var(--bg);
+            color: var(--text);
             line-height: 1.6;
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: rgba(0, 0, 0, 0.04);
+        }
+
+        /* 键盘焦点：站点原先没有自定义焦点样式，只有浏览器默认框 */
+        a:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
+            border-radius: 4px;
         }
 
         /* 头部区域 - 照片轮播 hero */
         .hero {
             position: relative;
-            height: 60vh;
-            min-height: 380px;
+            height: 60vh;                          /* 旧浏览器兜底 */
+            height: clamp(360px, 56svh, 620px);    /* 上限避免超长屏占满整屏 */
             overflow: hidden;
             /* 加载前底色由 inline background-image 占位，无需显式 background-color */
         }
@@ -100,14 +119,16 @@
             100%    { opacity: 0; }
         }
 
+        /* 顶部导航落在最亮的天空区域：加深顶部遮罩 + 文字投影 */
         .hero-overlay {
             position: absolute;
             inset: 0;
             background: linear-gradient(
                 to bottom,
-                rgba(0,0,0,0.25) 0%,
-                rgba(0,0,0,0.10) 40%,
-                rgba(0,0,0,0.60) 100%
+                rgba(0,0,0,0.52) 0%,
+                rgba(0,0,0,0.26) 20%,
+                rgba(0,0,0,0.08) 45%,
+                rgba(0,0,0,0.62) 100%
             );
             z-index: 1;
         }
@@ -121,46 +142,54 @@
             padding: 32px 20px 36px;
             color: white;
             text-align: center;
-            text-shadow: 0 2px 12px rgba(0,0,0,0.4);
+            text-shadow: 0 2px 12px rgba(0,0,0,0.45);
         }
 
         .hero-content h1 {
             font-size: 2.2rem;
             font-weight: 700;
             letter-spacing: 0.15em;
+            padding-left: 0.15em;   /* 抵消 letter-spacing 造成的尾部空隙，居中不偏左 */
         }
 
         /* 顶部导航 — 仿 blog.tanteng.space 右上方 */
         .top-nav {
             position: absolute;
-            top: 24px;
+            top: calc(16px + env(safe-area-inset-top));
             right: 32px;
             z-index: 5;
         }
         .top-nav-list {
             list-style: none;
             display: flex;
-            gap: 28px;
+            gap: 24px;
             align-items: center;
         }
         .top-nav-list a {
-            color: rgba(255, 255, 255, 0.9);
+            color: rgba(255, 255, 255, 0.95);
             text-decoration: none;
             font-size: 15px;
             font-weight: 500;
             letter-spacing: 0.5px;
-            transition: color 0.2s ease, opacity 0.2s ease;
+            display: inline-block;
+            padding: 11px 2px;              /* 触控热区 ≈ 44px 高 */
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+            transition: opacity 0.2s ease;
         }
-        .top-nav-list a:hover {
-            color: #fff;
-            opacity: 1;
+        .top-nav-list a:focus-visible {
+            outline-color: #fff;
+        }
+        @media (hover: hover) {
+            .top-nav-list a:hover {
+                opacity: 0.72;
+            }
         }
 
         .hero-signature {
             font-size: 0.95rem;
             font-weight: 300;
             font-style: italic;
-            opacity: 0.85;
+            opacity: 0.9;
             margin-top: 8px;
             letter-spacing: 0.05em;
         }
@@ -168,22 +197,22 @@
         .hero-subtitle {
             font-size: 0.78rem;
             font-weight: 400;
-            opacity: 0.55;
+            opacity: 0.82;                   /* 原 0.55 压沙滩几乎不可见 */
             margin-top: 14px;
             letter-spacing: 0.08em;
             font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
         }
 
-        /* 主体容器 */
+        /* 主体容器：原 640px 在大屏两侧留白过大 */
         .container {
-            max-width: 640px;
+            max-width: 800px;
             margin: 30px auto 0;
             padding: 0 20px 40px;
         }
 
         /* 卡片样式 */
         .card {
-            background: #fff;
+            background: var(--card);
             border-radius: 12px;
             padding: 24px;
             margin-bottom: 20px;
@@ -193,7 +222,7 @@
         .card h2 {
             font-size: 18px;
             margin-bottom: 16px;
-            color: #222;
+            color: var(--text-strong);
         }
 
         /* 链接列表 */
@@ -214,10 +243,24 @@
             transition: background-color 0.2s, transform 0.15s, box-shadow 0.2s;
         }
 
-        .link-item:hover {
-            background-color: #e8f4ff;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        .link-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--text);
+            transition: background-color 0.2s, transform 0.15s, box-shadow 0.2s;
+        }
+
+        /* hover 态包进 hover:hover，避免触屏点击后样式粘连 */
+        @media (hover: hover) {
+            .link-item:hover {
+                background-color: #f1ece8;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            }
         }
 
         .link-item-icon {
@@ -235,6 +278,7 @@
 
         .link-item-text {
             flex: 1;
+            min-width: 0;
         }
 
         .link-item-label {
@@ -244,17 +288,17 @@
 
         .link-item-url {
             font-size: 12px;
-            color: #999;
+            color: var(--text-muted);
             margin-top: 2px;
         }
 
         .link-item-arrow {
             font-size: 18px;
-            color: #ccc;
+            color: #8c8c8c;
             margin-left: 10px;
         }
 
-        /* 文章列表 */
+        /* 文章列表：标题左、日期右对齐，同一行层级更清楚 */
         .post-list {
             display: flex;
             flex-direction: column;
@@ -262,8 +306,12 @@
         }
 
         .post-item {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 16px;
             padding: 12px 0;
-            border-bottom: 1px solid #f0f0f0;
+            border-bottom: 1px solid var(--line);
         }
 
         .post-item:first-child {
@@ -277,24 +325,28 @@
 
         .post-date {
             font-size: 12px;
-            color: #aaa;
-            margin-bottom: 4px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
         }
 
         .post-title-link {
-            font-size: 14px;
-            color: #333;
+            font-size: 15px;
+            color: var(--text);
             text-decoration: none;
-            line-height: 1.5;
-            display: block;
+            line-height: 1.55;
+            flex: 1;
+            min-width: 0;
             transition: color 0.2s;
         }
 
-        .post-title-link:hover {
-            color: #007bff;
+        @media (hover: hover) {
+            .post-title-link:hover {
+                color: var(--accent);
+            }
         }
 
-        /* 照片网格 */
+        /* 照片网格：保持方形网格 */
         .photo-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -309,9 +361,11 @@
             transition: transform 0.15s, box-shadow 0.2s;
         }
 
-        .photo-item:hover {
-            transform: scale(1.03);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        @media (hover: hover) {
+            .photo-item:hover {
+                transform: scale(1.03);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            }
         }
 
         .photo-item img {
@@ -321,29 +375,43 @@
             display: block;
         }
 
-        /* 相册网格：尺寸与「最新照片」一致，固定 6 个 */
+        /* 相册：改成「封面 + 文字」的横向卡片，和上面的方形照片网格区分开；
+           日期与城市常显，不再依赖 hover */
         .album-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
         }
 
         .album-item {
-            position: relative;
-            display: block;
-            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--text);
+            transition: background-color 0.2s, transform 0.15s, box-shadow 0.2s;
+        }
+
+        @media (hover: hover) {
+            .album-item:hover {
+                background-color: #f1ece8;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            }
+        }
+
+        .album-cover {
+            width: 88px;
+            height: 88px;
+            flex-shrink: 0;
             border-radius: 8px;
             overflow: hidden;
-            text-decoration: none;
-            transition: transform 0.15s, box-shadow 0.2s;
         }
 
-        .album-item:hover {
-            transform: scale(1.03);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        }
-
-        .album-item img {
+        .album-cover img {
             width: 100%;
             height: 100%;
             object-fit: cover;
@@ -351,71 +419,56 @@
         }
 
         .album-caption {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            display: block;
-            padding: 22px 10px 8px;
-            background: linear-gradient(to top, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0));
-            color: #fff;
-            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+            min-width: 0;
+            flex: 1;
         }
 
         .album-name {
             display: block;
-            font-size: 14px;
+            font-size: 15px;
             font-weight: 600;
-            line-height: 1.3;
+            color: var(--text-strong);
+            line-height: 1.35;
+        }
+
+        .album-places {
+            display: block;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+            line-height: 1.45;
         }
 
         .album-meta {
             display: block;
             font-size: 12px;
-            opacity: 0.85;
-        }
-
-        /* 日期区间：仅在可悬停设备上 hover/focus 时浮出，不占版面 */
-        .album-sub {
-            display: block;
-            font-size: 12px;
-            max-height: 0;
-            opacity: 0;
-            overflow: hidden;
-            transition: max-height 0.2s, opacity 0.2s;
-        }
-
-        .album-item:hover .album-sub,
-        .album-item:focus-visible .album-sub {
-            max-height: 20px;
-            opacity: 0.9;
-        }
-
-        @media (hover: none) {
-            .album-sub {
-                display: none;
-            }
+            color: var(--text-muted);
+            margin-top: 6px;
+            font-variant-numeric: tabular-nums;
         }
 
         .view-all {
             display: inline-block;
-            margin-top: 12px;
+            margin-top: 8px;
+            padding: 10px 2px;           /* 触控热区 */
             font-size: 13px;
-            color: #007bff;
+            color: var(--accent);
             text-decoration: none;
         }
 
-        .view-all:hover {
-            text-decoration: underline;
+        @media (hover: hover) {
+            .view-all:hover {
+                text-decoration: underline;
+            }
         }
 
         /* 页脚 */
         footer {
             margin-top: 40px;
-            padding: 28px 20px 32px;
+            padding: 28px 20px calc(32px + env(safe-area-inset-bottom));
             text-align: center;
             font-size: 13px;
-            color: #888;
+            color: #666;
             border-top: 1px solid #e8e8e8;
         }
 
@@ -428,13 +481,17 @@
 
         .footer-bio a {
             color: #555;
-            text-decoration: none;
-            transition: color 0.2s;
+            text-decoration: underline;
+            text-decoration-color: #c9c9c9;
+            text-underline-offset: 3px;
+            transition: color 0.2s, text-decoration-color 0.2s;
         }
 
-        .footer-bio a:hover {
-            color: #000;
-            text-decoration: underline;
+        @media (hover: hover) {
+            .footer-bio a:hover {
+                color: #000;
+                text-decoration-color: currentColor;
+            }
         }
 
         .footer-links {
@@ -442,36 +499,33 @@
         }
 
         .footer-links a {
-            color: #888;
+            color: #666;
             text-decoration: none;
             margin: 0 8px;
             transition: color 0.2s;
         }
 
-        .footer-links a:hover {
-            color: #333;
+        @media (hover: hover) {
+            .footer-links a:hover {
+                color: #000;
+            }
         }
 
         footer .beian a {
-            color: #aaa;
+            color: var(--text-muted);
             text-decoration: none;
         }
 
-        footer .beian a:hover {
-            color: #666;
+        @media (hover: hover) {
+            footer .beian a:hover {
+                color: #333;
+            }
         }
 
         /* 平板及以下 */
         @media (max-width: 768px) {
-            .hero {
-                height: 60vh;
-                min-height: 400px;
-            }
             .hero-content h1 {
                 font-size: 1.8rem;
-            }
-            .container {
-                max-width: 600px;
             }
             /* H5 上：容器竖屏 → 图片水平超出 → object-position X 控水平裁切 */
             .hero-slide[data-index="1"] { object-position: 50% center; }  /* 海滩游客：X 50% 中央 */
@@ -501,12 +555,21 @@
                 gap: 6px;
             }
             .album-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 6px;
+                grid-template-columns: 1fr;
+                gap: 8px;
             }
-            .top-nav { top: 14px; right: 14px; }
-            .top-nav-list { gap: 14px; }
-            .top-nav-list a { font-size: 13px; }
+            .album-cover {
+                width: 72px;
+                height: 72px;
+            }
+            .top-nav { top: calc(6px + env(safe-area-inset-top)); right: 10px; }
+            .top-nav-list { gap: 10px; }
+            .top-nav-list a { font-size: 13px; padding: 12px 4px; }
+            /* 窄屏：标题独占一行，日期落到标题下方 */
+            .post-item {
+                flex-direction: column;
+                gap: 2px;
+            }
             .link-item {
                 padding: 10px 12px;
             }
@@ -520,14 +583,50 @@
             }
         }
 
-        /* 超窄屏 */
+        /* 超窄屏（320px）：照片保持两列，相册已是单列列表，布局一致 */
         @media (max-width: 380px) {
             .hero-content h1 {
                 font-size: 1.5rem;
             }
             .photo-grid {
-                grid-template-columns: 1fr;
-                gap: 8px;
+                gap: 5px;
+            }
+            .album-item {
+                gap: 10px;
+                padding: 8px;
+            }
+            .top-nav-list { gap: 4px; }
+        }
+
+        /* 手机横屏：原来 min-height 400px 会把整屏吃满 */
+        @media (max-height: 480px) and (orientation: landscape) {
+            .hero {
+                height: 300px;
+            }
+            .hero-content {
+                padding: 16px 20px 18px;
+            }
+            .hero-content h1 {
+                font-size: 1.5rem;
+            }
+            .hero-signature,
+            .hero-subtitle {
+                margin-top: 4px;
+            }
+            .top-nav { top: 4px; }
+        }
+
+        /* 尊重系统「减少动态效果」：停掉轮播与所有过渡，只留首图 */
+        @media (prefers-reduced-motion: reduce) {
+            .hero-slide[data-index="2"],
+            .hero-slide[data-index="3"],
+            .hero-slide[data-index="4"],
+            .hero-slide[data-index="5"] {
+                animation: none;
+                opacity: 0;
+            }
+            * {
+                transition-duration: 0.01ms !important;
             }
         }
     </style>
@@ -545,28 +644,28 @@
             </ul>
         </nav>
 <picture>
-            <source media="(min-width: 769px)" srcset="https://assets.tanteng.space/photo-1ofgyFsSJJYZJAvK.jpeg?imageMogr2/auto-orient/thumbnail/1920x/format/webp/quality/90/interlace/1">
-            <source srcset="https://assets.tanteng.space/photo-1ofgyFsSJJYZJAvK.jpeg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/85/interlace/1">
+            <source media="(min-width: 769px)" sizes="100vw" srcset="https://assets.tanteng.space/photo-1ofgyFsSJJYZJAvK.jpeg?imageMogr2/auto-orient/thumbnail/1280x/format/webp/quality/88/interlace/1 1280w, https://assets.tanteng.space/photo-1ofgyFsSJJYZJAvK.jpeg?imageMogr2/auto-orient/thumbnail/1920x/format/webp/quality/90/interlace/1 1920w">
+            <source sizes="100vw" srcset="https://assets.tanteng.space/photo-1ofgyFsSJJYZJAvK.jpeg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/85/interlace/1 640w, https://assets.tanteng.space/photo-1ofgyFsSJJYZJAvK.jpeg?imageMogr2/auto-orient/thumbnail/1280x/format/webp/quality/85/interlace/1 1280w">
             <img class="hero-slide" data-index="1" alt="海滩游客" fetchpriority="high">
         </picture>
         <picture>
-            <source media="(min-width: 769px)" srcset="https://assets.tanteng.space/photo-XBqNl2lDtd7m4THh.jpeg?imageMogr2/auto-orient/thumbnail/1920x/format/webp/quality/90/interlace/1">
-            <source srcset="https://assets.tanteng.space/photo-XBqNl2lDtd7m4THh.jpeg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/85/interlace/1">
+            <source media="(min-width: 769px)" sizes="100vw" srcset="https://assets.tanteng.space/photo-XBqNl2lDtd7m4THh.jpeg?imageMogr2/auto-orient/thumbnail/1280x/format/webp/quality/88/interlace/1 1280w, https://assets.tanteng.space/photo-XBqNl2lDtd7m4THh.jpeg?imageMogr2/auto-orient/thumbnail/1920x/format/webp/quality/90/interlace/1 1920w">
+            <source sizes="100vw" srcset="https://assets.tanteng.space/photo-XBqNl2lDtd7m4THh.jpeg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/85/interlace/1 640w, https://assets.tanteng.space/photo-XBqNl2lDtd7m4THh.jpeg?imageMogr2/auto-orient/thumbnail/1280x/format/webp/quality/85/interlace/1 1280w">
             <img class="hero-slide" data-index="2" alt="沙滩躺椅">
         </picture>
         <picture>
-            <source media="(min-width: 769px)" srcset="https://assets.tanteng.space/photo-OoK3B5mA5okUEtgX.jpeg?imageMogr2/auto-orient/thumbnail/1920x/format/webp/quality/90/interlace/1">
-            <source srcset="https://assets.tanteng.space/photo-OoK3B5mA5okUEtgX.jpeg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/85/interlace/1">
+            <source media="(min-width: 769px)" sizes="100vw" srcset="https://assets.tanteng.space/photo-OoK3B5mA5okUEtgX.jpeg?imageMogr2/auto-orient/thumbnail/1280x/format/webp/quality/88/interlace/1 1280w, https://assets.tanteng.space/photo-OoK3B5mA5okUEtgX.jpeg?imageMogr2/auto-orient/thumbnail/1920x/format/webp/quality/90/interlace/1 1920w">
+            <source sizes="100vw" srcset="https://assets.tanteng.space/photo-OoK3B5mA5okUEtgX.jpeg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/85/interlace/1 640w, https://assets.tanteng.space/photo-OoK3B5mA5okUEtgX.jpeg?imageMogr2/auto-orient/thumbnail/1280x/format/webp/quality/85/interlace/1 1280w">
             <img class="hero-slide" data-index="3" alt="海湾与树剪影">
         </picture>
         <picture>
-            <source media="(min-width: 769px)" srcset="https://assets.tanteng.space/photo-JyXzoYOFGbhSV5Hg.jpeg?imageMogr2/auto-orient/thumbnail/1920x/format/webp/quality/90/interlace/1">
-            <source srcset="https://assets.tanteng.space/photo-JyXzoYOFGbhSV5Hg.jpeg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/85/interlace/1">
+            <source media="(min-width: 769px)" sizes="100vw" srcset="https://assets.tanteng.space/photo-JyXzoYOFGbhSV5Hg.jpeg?imageMogr2/auto-orient/thumbnail/1280x/format/webp/quality/88/interlace/1 1280w, https://assets.tanteng.space/photo-JyXzoYOFGbhSV5Hg.jpeg?imageMogr2/auto-orient/thumbnail/1920x/format/webp/quality/90/interlace/1 1920w">
+            <source sizes="100vw" srcset="https://assets.tanteng.space/photo-JyXzoYOFGbhSV5Hg.jpeg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/85/interlace/1 640w, https://assets.tanteng.space/photo-JyXzoYOFGbhSV5Hg.jpeg?imageMogr2/auto-orient/thumbnail/1280x/format/webp/quality/85/interlace/1 1280w">
             <img class="hero-slide" data-index="4" alt="维多利亚港湾">
         </picture>
         <picture>
-            <source media="(min-width: 769px)" srcset="https://assets.tanteng.space/photo-vsfQDG5Zognb3Xz2.jpeg?imageMogr2/auto-orient/thumbnail/1920x/format/webp/quality/90/interlace/1">
-            <source srcset="https://assets.tanteng.space/photo-vsfQDG5Zognb3Xz2.jpeg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/85/interlace/1">
+            <source media="(min-width: 769px)" sizes="100vw" srcset="https://assets.tanteng.space/photo-vsfQDG5Zognb3Xz2.jpeg?imageMogr2/auto-orient/thumbnail/1280x/format/webp/quality/88/interlace/1 1280w, https://assets.tanteng.space/photo-vsfQDG5Zognb3Xz2.jpeg?imageMogr2/auto-orient/thumbnail/1920x/format/webp/quality/90/interlace/1 1920w">
+            <source sizes="100vw" srcset="https://assets.tanteng.space/photo-vsfQDG5Zognb3Xz2.jpeg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/85/interlace/1 640w, https://assets.tanteng.space/photo-vsfQDG5Zognb3Xz2.jpeg?imageMogr2/auto-orient/thumbnail/1280x/format/webp/quality/85/interlace/1 1280w">
             <img class="hero-slide" data-index="5" alt="通信基站">
         </picture>
         <div class="hero-overlay"></div>
@@ -582,24 +681,24 @@
                 <h2>最新文章</h2>
                 <div class="post-list">
                     <div class="post-item">
-                        <div class="post-date">2026-10-31</div>
                         <a href="https://blog.tanteng.space/2026/10/rea-reverse-engineering-tool/" target="_blank" class="post-title-link">REA 逆向工程工具是怎么工作的</a>
+                        <time class="post-date" datetime="2026-10-31">2026-10-31</time>
                     </div>
                     <div class="post-item">
-                        <div class="post-date">2026-09-11</div>
                         <a href="https://blog.tanteng.space/posts/graphrag-introduction/" target="_blank" class="post-title-link">GraphRAG：用知识图谱改进大模型检索</a>
+                        <time class="post-date" datetime="2026-09-11">2026-09-11</time>
                     </div>
                     <div class="post-item">
-                        <div class="post-date">2026-07-25</div>
                         <a href="https://blog.tanteng.space/posts/4-recommended-options-strategies/" target="_blank" class="post-title-link">4 种强烈推荐使用期权的场景</a>
+                        <time class="post-date" datetime="2026-07-25">2026-07-25</time>
                     </div>
                     <div class="post-item">
-                        <div class="post-date">2026-07-16</div>
                         <a href="https://blog.tanteng.space/posts/taleb-skin-in-the-game-reading-notes/" target="_blank" class="post-title-link">风险共担的反脆弱哲学——读塔勒布《非对称风险》</a>
+                        <time class="post-date" datetime="2026-07-16">2026-07-16</time>
                     </div>
                     <div class="post-item">
-                        <div class="post-date">2026-07-05</div>
                         <a href="https://blog.tanteng.space/posts/agent-design-patterns-book-intro/" target="_blank" class="post-title-link">如何在不确定的大模型上，构建可靠的系统？——读《Agent 设计模式》</a>
+                        <time class="post-date" datetime="2026-07-05">2026-07-05</time>
                     </div>
                 </div>
                 <a href="https://blog.tanteng.space" target="_blank" class="view-all">查看全部文章 →</a>
@@ -633,52 +732,64 @@
             <section class="card" id="albums">
                 <h2>最新相册</h2>
                 <div class="album-grid">
-                    <a href="https://photos.tanteng.space/album/%E9%A9%AC%E6%9D%A5%E8%A5%BF%E4%BA%9A%E4%B9%8B%E6%97%85" target="_blank" rel="noopener" class="album-item" title="马来西亚 槟城 · 兰卡威（2026.11.05 — 11.09，59 张）">
-                        <img src="https://assets.tanteng.space/photo-DeOWDyuzwbaGB0Ob.jpeg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/75/interlace/1" alt="马来西亚相册封面：槟城乔治市雨后挂着红灯笼的街道" loading="lazy" decoding="async">
+                    <a href="https://photos.tanteng.space/album/%E9%A9%AC%E6%9D%A5%E8%A5%BF%E4%BA%9A%E4%B9%8B%E6%97%85" target="_blank" rel="noopener" class="album-item">
+                        <span class="album-cover">
+                            <img src="https://assets.tanteng.space/photo-DeOWDyuzwbaGB0Ob.jpeg?imageMogr2/auto-orient/thumbnail/400x/format/webp/quality/75/interlace/1" alt="马来西亚相册封面：槟城乔治市雨后挂着红灯笼的街道" loading="lazy" decoding="async">
+                        </span>
                         <span class="album-caption">
-                            <span class="album-sub">2026.11.05 — 11.09</span>
                             <span class="album-name">马来西亚</span>
-                            <span class="album-meta">59 张</span>
+                            <span class="album-places">槟城 · 兰卡威</span>
+                            <span class="album-meta">2026.11.05 — 11.09 · 59 张</span>
                         </span>
                     </a>
-                    <a href="https://photos.tanteng.space/album/%E5%9F%83%E5%8F%8A%E4%B9%8B%E6%97%85" target="_blank" rel="noopener" class="album-item" title="埃及 开罗 · 亚历山大 · 卢克索 · 红海（2026.10.02 — 10.08，72 张）">
-                        <img src="https://assets.tanteng.space/photo-hPbGPoPFgpJ7PFGe.jpeg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/75/interlace/1" alt="埃及相册封面：金字塔旁的沙地、柏油路与远处的几座小金字塔" loading="lazy" decoding="async">
+                    <a href="https://photos.tanteng.space/album/%E5%9F%83%E5%8F%8A%E4%B9%8B%E6%97%85" target="_blank" rel="noopener" class="album-item">
+                        <span class="album-cover">
+                            <img src="https://assets.tanteng.space/photo-hPbGPoPFgpJ7PFGe.jpeg?imageMogr2/auto-orient/thumbnail/400x/format/webp/quality/75/interlace/1" alt="埃及相册封面：金字塔旁的沙地、柏油路与远处的几座小金字塔" loading="lazy" decoding="async">
+                        </span>
                         <span class="album-caption">
-                            <span class="album-sub">2026.10.02 — 10.08</span>
                             <span class="album-name">埃及</span>
-                            <span class="album-meta">72 张</span>
+                            <span class="album-places">开罗 · 亚历山大 · 卢克索 · 红海</span>
+                            <span class="album-meta">2026.10.02 — 10.08 · 72 张</span>
                         </span>
                     </a>
-                    <a href="https://photos.tanteng.space/album/%E9%9F%A9%E5%9B%BD%E4%B9%8B%E6%97%85" target="_blank" rel="noopener" class="album-item" title="韩国 济州岛（2026.05.04 — 05.08，24 张）">
-                        <img src="https://assets.tanteng.space/photo-PTXEY5CEr61wKlPm.jpeg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/75/interlace/1" alt="韩国相册封面：济州岛沿海的公路与海景" loading="lazy" decoding="async">
+                    <a href="https://photos.tanteng.space/album/%E9%9F%A9%E5%9B%BD%E4%B9%8B%E6%97%85" target="_blank" rel="noopener" class="album-item">
+                        <span class="album-cover">
+                            <img src="https://assets.tanteng.space/photo-PTXEY5CEr61wKlPm.jpeg?imageMogr2/auto-orient/thumbnail/400x/format/webp/quality/75/interlace/1" alt="韩国相册封面：济州岛沿海的公路与海景" loading="lazy" decoding="async">
+                        </span>
                         <span class="album-caption">
-                            <span class="album-sub">2026.05.04 — 05.08</span>
                             <span class="album-name">韩国</span>
-                            <span class="album-meta">24 张</span>
+                            <span class="album-places">济州岛</span>
+                            <span class="album-meta">2026.05.04 — 05.08 · 24 张</span>
                         </span>
                     </a>
-                    <a href="https://photos.tanteng.space/album/%E9%98%BF%E8%81%94%E9%85%8B%E4%B9%8B%E6%97%85" target="_blank" rel="noopener" class="album-item" title="阿联酋 迪拜 · 沙迦 · 阿布扎比（2025.10.07 — 10.11，32 张）">
-                        <img src="https://assets.tanteng.space/photo-11KACtJ0t9ATOLgA.jpeg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/75/interlace/1" alt="阿联酋相册封面：迪拜日落时的城市天际线" loading="lazy" decoding="async">
+                    <a href="https://photos.tanteng.space/album/%E9%98%BF%E8%81%94%E9%85%8B%E4%B9%8B%E6%97%85" target="_blank" rel="noopener" class="album-item">
+                        <span class="album-cover">
+                            <img src="https://assets.tanteng.space/photo-11KACtJ0t9ATOLgA.jpeg?imageMogr2/auto-orient/thumbnail/400x/format/webp/quality/75/interlace/1" alt="阿联酋相册封面：迪拜日落时的城市天际线" loading="lazy" decoding="async">
+                        </span>
                         <span class="album-caption">
-                            <span class="album-sub">2025.10.07 — 10.11</span>
                             <span class="album-name">阿联酋</span>
-                            <span class="album-meta">32 张</span>
+                            <span class="album-places">迪拜 · 沙迦 · 阿布扎比</span>
+                            <span class="album-meta">2025.10.07 — 10.11 · 32 张</span>
                         </span>
                     </a>
-                    <a href="https://photos.tanteng.space/album/%E6%B3%B0%E5%9B%BD%E4%B9%8B%E8%A1%8C" target="_blank" rel="noopener" class="album-item" title="泰国 曼谷 · 芭提雅 · 沙美岛 · 清迈（2025.05.03 — 05.08，9 张）">
-                        <img src="https://assets.tanteng.space/photo-cEwLQ02SimKOlz3v.jpeg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/75/interlace/1" alt="泰国相册封面：沙美岛海滩" loading="lazy" decoding="async">
+                    <a href="https://photos.tanteng.space/album/%E6%B3%B0%E5%9B%BD%E4%B9%8B%E8%A1%8C" target="_blank" rel="noopener" class="album-item">
+                        <span class="album-cover">
+                            <img src="https://assets.tanteng.space/photo-cEwLQ02SimKOlz3v.jpeg?imageMogr2/auto-orient/thumbnail/400x/format/webp/quality/75/interlace/1" alt="泰国相册封面：沙美岛海滩" loading="lazy" decoding="async">
+                        </span>
                         <span class="album-caption">
-                            <span class="album-sub">2025.05.03 — 05.08</span>
                             <span class="album-name">泰国</span>
-                            <span class="album-meta">9 张</span>
+                            <span class="album-places">曼谷 · 芭提雅 · 沙美岛 · 清迈</span>
+                            <span class="album-meta">2025.05.03 — 05.08 · 9 张</span>
                         </span>
                     </a>
-                    <a href="https://photos.tanteng.space/album/%E4%BF%84%E7%BD%97%E6%96%AF" target="_blank" rel="noopener" class="album-item" title="俄罗斯 莫斯科 · 圣彼得堡（2024.10.04 — 10.10，50 张）">
-                        <img src="https://assets.tanteng.space/photo-CBHXpHVyX3Bt4aLL.jpg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/75/interlace/1" alt="俄罗斯相册封面：莫斯科阿尔巴特大街" loading="lazy" decoding="async">
+                    <a href="https://photos.tanteng.space/album/%E4%BF%84%E7%BD%97%E6%96%AF" target="_blank" rel="noopener" class="album-item">
+                        <span class="album-cover">
+                            <img src="https://assets.tanteng.space/photo-CBHXpHVyX3Bt4aLL.jpg?imageMogr2/auto-orient/thumbnail/400x/format/webp/quality/75/interlace/1" alt="俄罗斯相册封面：莫斯科阿尔巴特大街" loading="lazy" decoding="async">
+                        </span>
                         <span class="album-caption">
-                            <span class="album-sub">2024.10.04 — 10.10</span>
                             <span class="album-name">俄罗斯</span>
-                            <span class="album-meta">50 张</span>
+                            <span class="album-places">莫斯科 · 圣彼得堡</span>
+                            <span class="album-meta">2024.10.04 — 10.10 · 50 张</span>
                         </span>
                     </a>
                 </div>
@@ -1142,6 +1253,15 @@
             }
         ]
     }
+    </script>
+
+    <!-- 微信内置浏览器会拦掉 target="_blank" 导致白屏：仅在微信 UA 下改为当前页打开，其余环境保持新标签 -->
+    <script>
+        if (/MicroMessenger/i.test(navigator.userAgent)) {
+            document.querySelectorAll('a[target="_blank"]').forEach(function (a) {
+                a.removeAttribute('target');
+            });
+        }
     </script>
 </body>
 </html>
