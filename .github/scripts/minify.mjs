@@ -75,10 +75,16 @@ async function collectHtmlFiles(dir) {
   return found.sort();
 }
 
-const countTags = (html) => ({
-  script: (html.match(/<script\b/gi) || []).length,
-  style: (html.match(/<style\b/gi) || []).length,
-});
+// 只数「活的」<script>/<style>：注释掉的那种不算。
+// 源文件和产物都先剥掉注释再数，所以注释里的标签不会让校验误报，
+// 而压缩器真的把某个活标签弄丢了，两边数量依然对不上，照样拦住。
+const countTags = (html) => {
+  const live = html.replace(/<!--[\s\S]*?-->/g, '');
+  return {
+    script: (live.match(/<script\b/gi) || []).length,
+    style: (live.match(/<style\b/gi) || []).length,
+  };
+};
 
 const kb = (bytes) => (bytes / 1024).toFixed(2).padStart(8) + ' KB';
 const pct = (before, after) => (((after - before) / before) * 100).toFixed(1) + '%';
