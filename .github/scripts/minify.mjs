@@ -5,8 +5,10 @@
  * 站点本身没有任何构建步骤，这个脚本只活在 GitHub Actions 的工作目录里，
  * 压缩结果直接覆盖 checkout 出来的文件，所以 `coscli sync ./` 不用改。
  *
- * 失败即退出非 0：压缩器报错、产物没有变小、结构被破坏，都会让 job 直接失败，
- * 不会出现「压缩坏了但站点照样上线」的情况。
+ * 失败即退出非 0：压缩器报错、某个文件变大、结构被破坏、整体没压下来，
+ * 都会让 job 直接失败，不会出现「压缩坏了但站点照样上线」的情况。
+ * 单个文件「压缩后字节数没变」不算失败（手工压缩过的页面本来就压不动），
+ * 但会打一条 ::warning:: 出来。
  *
  * 用法：node .github/scripts/minify.mjs
  */
@@ -81,6 +83,11 @@ const countTags = (html) => ({
 const kb = (bytes) => (bytes / 1024).toFixed(2).padStart(8) + ' KB';
 const pct = (before, after) => (((after - before) / before) * 100).toFixed(1) + '%';
 
+// 整体压缩率下限。当前实测约 25%，这里故意放宽到 5%：以后某个页面被手工压缩过、
+// 或者站点内容结构变了，也不会因此卡住部署；但压缩器整体失效（产物和源文件一样大）
+// 依然会被拦住，不会静悄悄地把未压缩的页面发上线。
+const MIN_TOTAL_SAVING = 0.05;
+
 async function minifyFile(file) {
   const source = await readFile(file, 'utf8');
   const rel = file.startsWith(ROOT) ? file.slice(ROOT.length) : file;
@@ -110,9 +117,12 @@ async function minifyFile(file) {
 
   const beforeRaw = Buffer.byteLength(source);
   const afterRaw = Buffer.byteLength(output);
-  if (afterRaw >= beforeRaw) {
+  // 只有「变大」才拦：压缩器把文件改大了说明配置有问题。
+  // 「没变」是允许的（redirects/tony-album.html 这类手工压缩过的页面本来就压不动），
+  // 交给下面的整体压缩率去兜底。
+  if (afterRaw > beforeRaw) {
     throw new Error(
-      `${rel}: 压缩后没有变小（${beforeRaw} B → ${afterRaw} B），请检查压缩配置`
+      `${rel}: 压缩后变大了（${beforeRaw} B → ${afterRaw} B），请检查压缩配置`
     );
   }
 
@@ -152,10 +162,36 @@ if (failures.length) {
 }
 
 const sum = (key) => results.reduce((total, item) => total + item[key], 0);
+
+// 没压动的文件不算错，但要看得见：手工压缩过的页面压不动是正常的，
+// 真出问题时这条 warning 就是线索。
+const unchanged = results.filter((item) => item.afterRaw === item.beforeRaw);
+if (unchanged.length) {
+  console.log(
+    `\n::warning::以下文件压缩后字节数没有变化（本来就手工压缩过的话属正常；` +
+      `否则说明压缩配置可能已失效）：` +
+      unchanged.map((item) => item.rel).join('、')
+  );
+}
+
+const totalBefore = sum('beforeRaw');
+const totalAfter = sum('afterRaw');
+const saving = (totalBefore - totalAfter) / totalBefore;
+
 console.log(
-  `\n合计 raw ${kb(sum('beforeRaw'))} → ${kb(sum('afterRaw'))} ` +
-    `(${pct(sum('beforeRaw'), sum('afterRaw'))})，` +
+  `\n合计 raw ${kb(totalBefore)} → ${kb(totalAfter)} ` +
+    `(${pct(totalBefore, totalAfter)})，` +
     `gzip ${kb(sum('beforeGzip'))} → ${kb(sum('afterGzip'))} ` +
     `(${pct(sum('beforeGzip'), sum('afterGzip'))})`
 );
+
+// 整体兜底：只要压缩器整体失效（产物没变小），或者压缩率低到离谱，就不让部署。
+if (saving < MIN_TOTAL_SAVING) {
+  console.error(
+    `::error::整体压缩率 ${(saving * 100).toFixed(1)}% 低于要求的 ` +
+      `${(MIN_TOTAL_SAVING * 100).toFixed(0)}%，压缩器可能已失效，终止部署`
+  );
+  process.exit(1);
+}
+
 console.log('✅ HTML 压缩完成');

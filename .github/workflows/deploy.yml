@@ -75,7 +75,8 @@ jobs:
         run: |
           set -euo pipefail
           npm ci --no-audit --no-fund
-          # 失败即非 0 退出：压缩器报错、压缩后没变小、<script>/<style> 数量对不上都会中止部署
+          # 失败即非 0 退出：压缩器报错、某个文件被压大、<script>/<style> 数量对不上、
+          # 整体压缩率低于 5% 都会中止部署；单个文件压不动只打 warning
           node .github/scripts/minify.mjs
 
       # 先传静态资源，再传 HTML。
