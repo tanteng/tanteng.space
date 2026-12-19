@@ -17,6 +17,11 @@
     <link rel="preconnect" href="https://assets.tanteng.space" crossorigin>
     <link rel="dns-prefetch" href="https://assets.tanteng.space">
 
+    <!-- 性能：预加载首屏 hero 首图；srcset/sizes 与下方 <picture> 的两个 source 逐字一致，
+         并用互斥的 media 区分，避免与 <picture> 选中项不一致而重复下载 -->
+    <link rel="preload" as="image" fetchpriority="high" media="(min-width: 769px)" imagesizes="100vw" imagesrcset="https://assets.tanteng.space/photo-1ofgyFsSJJYZJAvK.jpeg?imageMogr2/auto-orient/thumbnail/1280x/format/webp/quality/88/interlace/1 1280w, https://assets.tanteng.space/photo-1ofgyFsSJJYZJAvK.jpeg?imageMogr2/auto-orient/thumbnail/1920x/format/webp/quality/90/interlace/1 1920w">
+    <link rel="preload" as="image" fetchpriority="high" media="(max-width: 768px)" imagesizes="100vw" imagesrcset="https://assets.tanteng.space/photo-1ofgyFsSJJYZJAvK.jpeg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/85/interlace/1 640w, https://assets.tanteng.space/photo-1ofgyFsSJJYZJAvK.jpeg?imageMogr2/auto-orient/thumbnail/1280x/format/webp/quality/85/interlace/1 1280w">
+
     <!-- Open Graph -->
     <meta property="og:title" content="Tony老师的空间">
     <meta property="og:description" content="The journey is the reward">
@@ -179,12 +184,6 @@
         .top-nav-list a:focus-visible {
             outline-color: #fff;
         }
-        @media (hover: hover) {
-            .top-nav-list a:hover {
-                opacity: 0.72;
-            }
-        }
-
         .hero-signature {
             font-size: 0.95rem;
             font-weight: 300;
@@ -239,28 +238,8 @@
             background: #f9f9f9;
             border-radius: 10px;
             text-decoration: none;
-            color: #333;
-            transition: background-color 0.2s, transform 0.15s, box-shadow 0.2s;
-        }
-
-        .link-item {
-            display: flex;
-            align-items: center;
-            padding: 12px 16px;
-            background: #f9f9f9;
-            border-radius: 10px;
-            text-decoration: none;
             color: var(--text);
             transition: background-color 0.2s, transform 0.15s, box-shadow 0.2s;
-        }
-
-        /* hover 态包进 hover:hover，避免触屏点击后样式粘连 */
-        @media (hover: hover) {
-            .link-item:hover {
-                background-color: #f1ece8;
-                transform: translateY(-2px);
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            }
         }
 
         .link-item-icon {
@@ -340,12 +319,6 @@
             transition: color 0.2s;
         }
 
-        @media (hover: hover) {
-            .post-title-link:hover {
-                color: var(--accent);
-            }
-        }
-
         /* 照片网格：保持方形网格 */
         .photo-grid {
             display: grid;
@@ -361,14 +334,9 @@
             transition: transform 0.15s, box-shadow 0.2s;
         }
 
-        @media (hover: hover) {
-            .photo-item:hover {
-                transform: scale(1.03);
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            }
-        }
-
-        .photo-item img {
+        /* 照片网格与相册封面：图片铺满容器 */
+        .photo-item img,
+        .album-cover img {
             width: 100%;
             height: 100%;
             object-fit: cover;
@@ -395,27 +363,12 @@
             transition: background-color 0.2s, transform 0.15s, box-shadow 0.2s;
         }
 
-        @media (hover: hover) {
-            .album-item:hover {
-                background-color: #f1ece8;
-                transform: translateY(-2px);
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            }
-        }
-
         .album-cover {
             width: 88px;
             height: 88px;
             flex-shrink: 0;
             border-radius: 8px;
             overflow: hidden;
-        }
-
-        .album-cover img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
         }
 
         .album-caption {
@@ -456,12 +409,6 @@
             text-decoration: none;
         }
 
-        @media (hover: hover) {
-            .view-all:hover {
-                text-decoration: underline;
-            }
-        }
-
         /* 页脚 */
         footer {
             margin-top: 40px;
@@ -487,13 +434,6 @@
             transition: color 0.2s, text-decoration-color 0.2s;
         }
 
-        @media (hover: hover) {
-            .footer-bio a:hover {
-                color: #000;
-                text-decoration-color: currentColor;
-            }
-        }
-
         .footer-links {
             margin: 12px 0;
         }
@@ -505,18 +445,39 @@
             transition: color 0.2s;
         }
 
-        @media (hover: hover) {
-            .footer-links a:hover {
-                color: #000;
-            }
-        }
-
         footer .beian a {
             color: var(--text-muted);
             text-decoration: none;
         }
 
+        /* 所有 hover 态集中一处：包进 hover:hover，避免触屏点击后样式粘连 */
         @media (hover: hover) {
+            .top-nav-list a:hover {
+                opacity: 0.72;
+            }
+            .link-item:hover,
+            .album-item:hover {
+                background-color: #f1ece8;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            }
+            .post-title-link:hover {
+                color: var(--accent);
+            }
+            .photo-item:hover {
+                transform: scale(1.03);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            }
+            .view-all:hover {
+                text-decoration: underline;
+            }
+            .footer-bio a:hover {
+                color: #000;
+                text-decoration-color: currentColor;
+            }
+            .footer-links a:hover {
+                color: #000;
+            }
             footer .beian a:hover {
                 color: #333;
             }
@@ -643,7 +604,7 @@
                 <li><a href="https://blog.tanteng.space/about/" target="_blank" rel="noopener">关于</a></li>
             </ul>
         </nav>
-<picture>
+        <picture>
             <source media="(min-width: 769px)" sizes="100vw" srcset="https://assets.tanteng.space/photo-1ofgyFsSJJYZJAvK.jpeg?imageMogr2/auto-orient/thumbnail/1280x/format/webp/quality/88/interlace/1 1280w, https://assets.tanteng.space/photo-1ofgyFsSJJYZJAvK.jpeg?imageMogr2/auto-orient/thumbnail/1920x/format/webp/quality/90/interlace/1 1920w">
             <source sizes="100vw" srcset="https://assets.tanteng.space/photo-1ofgyFsSJJYZJAvK.jpeg?imageMogr2/auto-orient/thumbnail/640x/format/webp/quality/85/interlace/1 640w, https://assets.tanteng.space/photo-1ofgyFsSJJYZJAvK.jpeg?imageMogr2/auto-orient/thumbnail/1280x/format/webp/quality/85/interlace/1 1280w">
             <img class="hero-slide" data-index="1" alt="海滩游客" fetchpriority="high">
@@ -712,22 +673,22 @@
                 <h2>最新照片</h2>
                 <div class="photo-grid">
                     <a href="https://photos.tanteng.space/p/Mt8kBb2Q" target="_blank" class="photo-item">
-                        <img src="https://assets.tanteng.space/photo-y38fhI3FReZZf2MU.jpeg?imageMogr2/auto-orient/thumbnail/400x/format/webp/quality/75/interlace/1" alt="浪茄湾白沙滩" loading="lazy">
+                        <img src="https://assets.tanteng.space/photo-y38fhI3FReZZf2MU.jpeg?imageMogr2/auto-orient/thumbnail/400x/format/webp/quality/75/interlace/1" alt="浪茄湾白沙滩" loading="lazy" decoding="async">
                     </a>
                     <a href="https://photos.tanteng.space/p/a0XErQBz" target="_blank" class="photo-item">
-                        <img src="https://assets.tanteng.space/photo-b3I9CgJIWBtYcX6v.jpeg?imageMogr2/auto-orient/thumbnail/400x/format/webp/quality/75/interlace/1" alt="香港破边洲" loading="lazy">
+                        <img src="https://assets.tanteng.space/photo-b3I9CgJIWBtYcX6v.jpeg?imageMogr2/auto-orient/thumbnail/400x/format/webp/quality/75/interlace/1" alt="香港破边洲" loading="lazy" decoding="async">
                     </a>
                     <a href="https://photos.tanteng.space/p/8ejnL90r" target="_blank" class="photo-item">
-                        <img src="https://assets.tanteng.space/photo-Iq6lq0aj8ylLmRpz.jpeg?imageMogr2/auto-orient/thumbnail/400x/format/webp/quality/75/interlace/1" alt="破边洲航拍" loading="lazy">
+                        <img src="https://assets.tanteng.space/photo-Iq6lq0aj8ylLmRpz.jpeg?imageMogr2/auto-orient/thumbnail/400x/format/webp/quality/75/interlace/1" alt="破边洲航拍" loading="lazy" decoding="async">
                     </a>
                     <a href="https://photos.tanteng.space/p/Aq9hZL7l" target="_blank" class="photo-item">
-                        <img src="https://assets.tanteng.space/photo-kfBXVZzwZ9l5ZDO5.jpeg?imageMogr2/auto-orient/thumbnail/400x/format/webp/quality/75/interlace/1" alt="吉萨狮身人面像" loading="lazy">
+                        <img src="https://assets.tanteng.space/photo-kfBXVZzwZ9l5ZDO5.jpeg?imageMogr2/auto-orient/thumbnail/400x/format/webp/quality/75/interlace/1" alt="吉萨狮身人面像" loading="lazy" decoding="async">
                     </a>
                     <a href="https://photos.tanteng.space/p/xvExgaKJ" target="_blank" class="photo-item">
-                        <img src="https://assets.tanteng.space/photo-Xhz9bBfO0XuDS5En.jpeg?imageMogr2/auto-orient/thumbnail/400x/format/webp/quality/75/interlace/1" alt="赫尔格达骑马" loading="lazy">
+                        <img src="https://assets.tanteng.space/photo-Xhz9bBfO0XuDS5En.jpeg?imageMogr2/auto-orient/thumbnail/400x/format/webp/quality/75/interlace/1" alt="赫尔格达骑马" loading="lazy" decoding="async">
                     </a>
                     <a href="https://photos.tanteng.space/p/4UA6YLO7" target="_blank" class="photo-item">
-                        <img src="https://assets.tanteng.space/photo-oCo7cIR9BvUbTAaK.jpeg?imageMogr2/auto-orient/thumbnail/400x/format/webp/quality/75/interlace/1" alt="海上栈桥" loading="lazy">
+                        <img src="https://assets.tanteng.space/photo-oCo7cIR9BvUbTAaK.jpeg?imageMogr2/auto-orient/thumbnail/400x/format/webp/quality/75/interlace/1" alt="海上栈桥" loading="lazy" decoding="async">
                     </a>
                 </div>
                 <a href="https://photos.tanteng.space" target="_blank" class="view-all">查看全部照片 →</a>
