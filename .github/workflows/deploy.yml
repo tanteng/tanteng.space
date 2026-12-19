@@ -34,7 +34,10 @@ jobs:
       # 非站点文件忽略规则（标准正则，匹配 coscli 传入的完整路径）。
       # 新增/删除站点文件无需改本文件：只有命中下面规则的才会被跳过，
       # 且这些路径在 --delete 时也不会被删除（coscli 源端/目标端键列表都应用同一过滤）。
-      COS_EXCLUDE: '(^|/)(\.git|\.github|\.idea|\.workbuddy|coscli_output)($|/)|(^|/)(\.gitignore|\.DS_Store)$'
+      # node_modules / package*.json 是压缩步骤装出来的构建产物，必须一并排除，
+      # 否则 sync --delete 会把它们整个镜像到生产桶里。压缩脚本本身放在
+      # .github/scripts/minify.mjs，已经被上面的 \.github 规则覆盖。
+      COS_EXCLUDE: '(^|/)(\.git|\.github|\.idea|\.workbuddy|coscli_output|node_modules)($|/)|(^|/)(\.gitignore|\.DS_Store|package\.json|package-lock\.json)$'
 
     steps:
       - name: Checkout repository
@@ -59,6 +62,21 @@ jobs:
           [ -n "$TENCENTCLOUD_SECRET_KEY" ] || (echo "::error::Secret Key 为空，请检查 repo Secrets 里的 TENCENT_SECRET_KEY / TENCENTCLOUD_SECRET_KEY"; exit 1)
           [ -f index.html ] || (echo "::error::index.html 缺失，请检查 checkout 目录"; exit 1)
           echo "✅ 密钥与站点根目录校验通过"
+
+      # 站点本身没有任何构建步骤，HTML 是在 CI 里原地压缩后再同步的。
+      # 放在所有上传之前：压缩失败（压缩器报错 / 产物没变小 / 结构被破坏）时，
+      # 一个文件都不会传到生产，job 直接失败。
+      - name: 安装 Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 压缩 HTML（原地）
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          # 失败即非 0 退出：压缩器报错、压缩后没变小、<script>/<style> 数量对不上都会中止部署
+          node .github/scripts/minify.mjs
 
       # 先传静态资源，再传 HTML。
       # 原因：HTML 引用了 avatar/blog-cover/og-image/favicon，若 HTML 先上线，
@@ -91,6 +109,24 @@ jobs:
           coscli ls "cos://${COS_BUCKET}/" -r \
             -e "$COS_ENDPOINT" -i "$TENCENTCLOUD_SECRET_ID" -k "$TENCENTCLOUD_SECRET_KEY" \
             --init-skip || echo "（列举失败，不影响后续同步）"
+
+      # 压缩步骤会往工作目录里装 node_modules 和 package*.json。sync --delete 是镜像同步，
+      # 任何没被 COS_EXCLUDE 过滤掉的文件都会被上传到生产桶，所以同步前用同一套过滤规则
+      # 把清单打出来并断言：构建产物一个都不能有，站点文件一个都不能少。
+      - name: 校验待同步文件清单
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(find . -type f -print | sed 's#^\./##' | grep -Ev "${COS_EXCLUDE}")
+          printf '  %s\n' "${files[@]}"
+          echo "待同步 ${#files[@]} 个文件"
+          if printf '%s\n' "${files[@]}" | grep -Eq '(^|/)(node_modules|\.github)(/|$)|^package(-lock)?\.json$'; then
+            echo "::error::构建产物没被 COS_EXCLUDE 过滤掉，中止同步"
+            exit 1
+          fi
+          for f in index.html e.html whisper.html redirects/tony-album.html; do
+            [ -f "$f" ] || { echo "::error::缺少站点文件 $f"; exit 1; }
+          done
+          echo "✅ 待同步清单校验通过"
 
       # sync --delete：让 COS 与仓库严格一致，仓库里删掉的文件会从桶中移除。
       # 不加 --delete 时，删除的文件会一直留在 COS 上继续可访问（旧方案的缺口）。

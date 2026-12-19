@@ -1,0 +1,16 @@
+{
+  "name": "tanteng.space",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CI-only build tooling for tanteng.space. The site itself is plain static HTML with no build step; this package only exists so the deploy workflow can minify HTML before syncing to COS.",
+  "type": "module",
+  "scripts": {
+    "minify": "node .github/scripts/minify.mjs"
+  },
+  "devDependencies": {
+    "html-minifier-terser": "7.2.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
