@@ -2,3 +2,4 @@
 .idea/
 .workbuddy/
 coscli_output/
+node_modules/
